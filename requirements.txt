@@ -1,0 +1,13 @@
+pandas
+numpy
+scikit-learn
+joblib
+matplotlib
+plotly
+streamlit
+fastapi
+uvicorn
+faiss-cpu
+google-genai
+requests
+python-dotenv

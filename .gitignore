@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+.env
+models/
+data/tickets_raw.csv
+data/tickets_clean.csv
