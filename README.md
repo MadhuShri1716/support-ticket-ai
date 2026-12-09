@@ -48,7 +48,7 @@ python -m venv .venv
 pip install -r requirements.txt
 
 # Dataset: Tobi-Bueck/customer-support-tickets (Hugging Face, CC BY-NC 4.0)
-curl -L -o data/tickets_raw.csv https://huggingface.co/datasets/Tobi-Bueck/customer-support-tickets/resolve/main/dataset-tickets-multi-lang-4-20k.csv
+curl.exe -L -o data/tickets_raw.csv https://huggingface.co/datasets/Tobi-Bueck/customer-support-tickets/resolve/main/dataset-tickets-multi-lang-4-20k.csv
 
 python src/prepare_data.py
 python src/eda.py
