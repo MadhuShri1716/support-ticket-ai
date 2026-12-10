@@ -47,4 +47,5 @@ def analyze(ticket: Ticket):
 def metrics():
     """Model comparison results from training."""
     data = json.loads(METRICS.read_text())
-    return {t: {"best_model": m["best_model"], "comparison": m["comparison"]} for t, m in data.items()}
+    return {t: {"best_model": data[t]["best_model"], "comparison": data[t]["comparison"]}
+            for t in ["category", "priority"]}

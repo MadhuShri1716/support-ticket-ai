@@ -4,3 +4,4 @@ __pycache__/
 models/
 data/tickets_raw.csv
 data/tickets_clean.csv
+data/tickets.db

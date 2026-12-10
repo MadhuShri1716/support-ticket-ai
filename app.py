@@ -9,6 +9,8 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
+from src.inbox_ui import render_inbox, render_submit_form
+from src.live_ui import render_live_performance
 from src.predict import predict_ticket
 from src.rag import get_client, suggest_reply
 
@@ -32,10 +34,23 @@ metrics = load_metrics()
 st.title("🎫 AI Support Ticket Intelligence Platform")
 st.caption("Classifies support tickets by category and priority, and suggests replies using RAG + LLM.")
 
-tab1, tab2, tab3 = st.tabs(["🔍 Analyze a Ticket", "📊 Ticket Dashboard", "📈 Model Performance"])
+tab1, tab4, tab5, tab6, tab2, tab3 = st.tabs(["🧪 Try the AI", "📝 Submit Ticket", "📥 Agent Inbox",
+                                              "📡 Live Performance", "📊 Ticket Dashboard",
+                                              "📈 Model Performance"])
 
-# ---------------- Tab 1: Analyze ----------------
+with tab6:
+    render_live_performance()
+CATEGORIES = sorted(df["category"].unique().tolist())
+
+with tab4:
+    render_submit_form(CATEGORIES)
+
+with tab5:
+    render_inbox(CATEGORIES)
+
+# ---------------- Tab 1: Try the AI (playground, nothing is saved) ----------------
 with tab1:
+    st.caption("Test the AI on any text. Nothing is saved, so the inbox and live performance stay unaffected.")
     examples = {
         "Write your own": "",
         "Billing issue": "I was charged twice for my subscription this month. Please refund the extra payment.",

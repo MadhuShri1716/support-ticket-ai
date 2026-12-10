@@ -45,10 +45,16 @@ def make_models():
     }
 
 
-def train_target(df, target):
+def train_target(df, target, extra=None):
     print(f"\n===== Target: {target} =====")
     X_train, X_test, y_train, y_test = train_test_split(
         df["text"], df[target], test_size=0.2, random_state=42, stratify=df[target])
+    if extra is not None and len(extra):
+        # Agent-verified tickets go into TRAINING only, so the test set stays
+        # the same and scores remain comparable with earlier runs.
+        X_train = pd.concat([X_train, extra["text"]], ignore_index=True)
+        y_train = pd.concat([y_train, extra[target]], ignore_index=True)
+        print(f"Added {len(extra)} agent-verified tickets to training data")
 
     results, best_name, best_model, best_f1 = {}, None, None, -1
     for name, model in make_models().items():
@@ -75,12 +81,25 @@ def train_target(df, target):
     plt.close()
 
     joblib.dump(best_model, MODELS / f"{target}_model.joblib", compress=3)
-    return {"best_model": best_name, "comparison": results, "report": report}
+    return {"best_model": best_name, "comparison": results, "report": report,
+            "feedback_rows": 0 if extra is None else len(extra)}
 
 
-def main():
+def main(extra=None):
+    """extra: optional DataFrame with columns text, category, priority
+    (agent-verified tickets from the inbox) added to the training data."""
+    import shutil
+    from datetime import datetime
+    if (MODELS / "category_model.joblib").exists():          # keep a backup of the old models
+        backup = MODELS / "backup"
+        backup.mkdir(exist_ok=True)
+        for f in ["category_model.joblib", "priority_model.joblib"]:
+            shutil.copy2(MODELS / f, backup / f)
+        if (REPORTS / "metrics.json").exists():
+            shutil.copy2(REPORTS / "metrics.json", backup / "metrics.json")
     df = pd.read_csv(CLEAN)
-    metrics = {t: train_target(df, t) for t in ["category", "priority"]}
+    metrics = {t: train_target(df, t, extra) for t in ["category", "priority"]}
+    metrics["trained_at"] = datetime.now().isoformat(timespec="seconds")
     (REPORTS / "metrics.json").write_text(json.dumps(metrics, indent=2))
     print(f"\nModels saved to {MODELS}, metrics to {REPORTS / 'metrics.json'}")
 
